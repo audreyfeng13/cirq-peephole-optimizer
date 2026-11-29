@@ -41,7 +41,19 @@ Each rule is checked against the circuit's unitary (up to global phase) in the t
 | T, T | S | T = diag(1, e^{iπ/4}), so T² = diag(1, i) = S. T is non-Clifford, so this rule won't fire on Stim-compatible circuits. |
 | H, X, H | Z | Conjugating by H swaps X and Z (Example 2 in Lomont 2003). |
 | H, Z, H | X | The same conjugation, in the other direction. |
-| Y, X | Z | XY = iZ, so the two agree up to a global phase. Related to Lomont's Z₂ = −XY. |
+| H, Y, H | Y | Conjugating by H swaps X and Z and negates Y, and −Y equals Y up to global phase. |
+| X, Y, X | Y | X anticommutes with Y, so the sandwich equals −Y, which is Y up to global phase (Example 1 in Lomont 2003). |
+| Y, X, Y | X | Y anticommutes with X, so the sandwich equals −X, which is X up to global phase. |
+| X, Z, X | Z | X anticommutes with Z, so the sandwich equals −Z, which is Z up to global phase. |
+| Z, X, Z | X | Z anticommutes with X, so the sandwich equals −X, which is X up to global phase. |
+| Y, Z, Y | Z | Y anticommutes with Z, so the sandwich equals −Z, which is Z up to global phase. |
+| Z, Y, Z | Y | Z anticommutes with Y, so the sandwich equals −Y, which is Y up to global phase. |
+| X, Y | Z | Two different Pauli gates multiply to the third, up to a factor of ±i (global phase). |
+| Y, X | Z | Same as above. |
+| Y, Z | X | Same as above. |
+| Z, Y | X | Same as above. |
+| X, Z | Y | Same as above. |
+| Z, X | Y | Same as above. |
 
 Rules come from Table 2 of Lomont, [*Quantum Circuit Identities*](https://arxiv.org/abs/quant-ph/0307111), with gate order reversed to match Cirq's time ordering.
 
@@ -53,15 +65,15 @@ The optimizer traces the circuit, keeping a pending list of single-qubit gates p
 
 | Circuit | Gates (orig / ours / PhXZ) | 2-qubit gates (orig / ours / PhXZ) | Depth (orig / ours / PhXZ) |
 |---|---|---|---|
-| random_0 | 29 / 29 / 19 | 7 / 7 / 7 | 20 / 15 / 14 |
-| random_1 | 28 / 24 / 9 | 3 / 3 / 3 | 20 / 13 / 8 |
-| random_2 | 31 / 23 / 11 | 4 / 4 / 4 | 20 / 12 / 10 |
-| random_3 | 30 / 27 / 17 | 7 / 7 / 7 | 20 / 15 / 12 |
-| random_4 | 26 / 23 / 16 | 7 / 7 / 7 | 20 / 11 / 13 |
+| random_0 | 29 / 26 / 19 | 7 / 7 / 7 | 20 / 14 / 14 |
+| random_1 | 28 / 20 / 9 | 3 / 3 / 3 | 20 / 11 / 8 |
+| random_2 | 31 / 20 / 11 | 4 / 4 / 4 | 20 / 11 / 10 |
+| random_3 | 30 / 23 / 17 | 7 / 7 / 7 | 20 / 12 / 12 |
+| random_4 | 26 / 22 / 16 | 7 / 7 / 7 | 20 / 11 / 13 |
 | ghz_5 | 5 / 5 / 5 | 4 / 4 / 4 | 5 / 5 / 5 |
 | qft_4 | 32 / 32 / 27 | 12 / 12 / 12 | 21 / 21 / 18 |
 
-The optimizer helped mildly with the random circuits' gates and depth: it reduced gate-count by as much as 8/31 gates and 9/20 depth. It did not change the count for any 2-qubit gates, which is the expected outcome as the identities and thus rules that we wrote only included single-qubit gates. Additionally, the optimizer did not affect gate-count for GHZ and QFT circuits, which is to be expected because they contain almost no repeated single-qubit gates, demonstrating that the optimizer does not affect circuits where no patterns can be matched. 
+The optimizer helped mildly with the random circuits' gates and depth: it reduced gate-count by as much as 810/31 gates and 9/20 depth. It did not change the count for any 2-qubit gates, which is the expected outcome as the identities and thus rules that we wrote only included single-qubit gates. Additionally, the optimizer did not affect gate-count for GHZ and QFT circuits, which is to be expected because they contain almost no repeated single-qubit gates, demonstrating that the optimizer does not affect circuits where no patterns can be matched. 
 
 Baseline, `cirq.merge_single_qubit_gates_to_phxz`, reduces single-qubit gate-count more significantly than our optimizer because it merges runs into one generic parameterized `PhasedXZGate` without preserving Clifford structure, preventing easy transfer to Stim. Our optimizer also keeps them as standard, human-readable gates rather than parameterized gates like the baseline.
 
