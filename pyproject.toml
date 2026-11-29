@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cirq-peephole"
+version = "0.1.0"
+description = "Identity-based peephole optimizer for Cirq circuits"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["cirq-core", "stim"]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov", "mypy", "ruff"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.mypy]
+strict = true
+
+[tool.ruff]
+line-length = 100
