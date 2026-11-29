@@ -30,3 +30,26 @@ def simplify_gates(gates: list[cirq.Gate]) -> list[cirq.Gate]:
         if result == current:
             return result
         current = result
+
+
+def optimize_circuit(circuit: cirq.Circuit) -> cirq.Circuit:
+    """simplify runs of single-qubit gates"""
+    pending: dict[cirq.Qid, list[cirq.Gate]] = {}
+    optimized = cirq.Circuit()
+
+    def flush(q: cirq.Qid) -> None:
+        for gate in simplify_gates(pending.get(q, [])):
+            optimized.append(gate(q))
+        pending[q] = []
+
+    for op in circuit.all_operations():
+        if len(op.qubits) == 1 and op.gate is not None and not cirq.is_measurement(op):
+            pending.setdefault(op.qubits[0], []).append(op.gate)
+        else:
+            for q in op.qubits:
+                flush(q)
+            optimized.append(op)
+
+    for q in list(pending):
+        flush(q)
+    return optimized
