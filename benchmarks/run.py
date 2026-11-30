@@ -1,3 +1,4 @@
+import itertools
 from pathlib import Path
 
 import cirq
@@ -27,7 +28,7 @@ def build_circuits() -> dict[str, cirq.Circuit]:
 
     ghz_qubits = cirq.LineQubit.range(5)
     ghz = cirq.Circuit(cirq.H(ghz_qubits[0]))
-    for control, target in zip(ghz_qubits, ghz_qubits[1:]):
+    for control, target in itertools.pairwise(ghz_qubits):
         ghz.append(cirq.CNOT(control, target))
     circuits["ghz_5"] = ghz
 
@@ -51,8 +52,10 @@ def triple(metric: "callable", versions: tuple[cirq.Circuit, ...]) -> str:  # ty
 
 def main() -> None:
     lines = [
-        "| Circuit | Gates (orig / ours / PhXZ) | 2-qubit gates (orig / ours / PhXZ) "
-        "| Depth (orig / ours / PhXZ) |",
+        (
+            "| Circuit | Gates (orig / ours / PhXZ) | 2-qubit gates (orig / ours / PhXZ) "
+            "| Depth (orig / ours / PhXZ) |"
+        ),
         "|---|---|---|---|",
     ]
     for name, original in build_circuits().items():
